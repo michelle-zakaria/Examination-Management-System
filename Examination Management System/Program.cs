@@ -2,46 +2,60 @@
 {
     internal class Program
     {
+        // Use the QuestionList with pre-defined questions
+        static QuestionList questionList = new QuestionList();
+
         static void Main(string[] args)
         {
             Console.WriteLine("=== Examination Management System ===");
-            Console.WriteLine("\nChoose from mode:");
-            Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine(" 1. Teacher Mode");
-            Console.WriteLine("  2. Student Mode");
-            Console.ResetColor();
-            Console.Write("\nEnter your choice (1-2): ");
 
-            string? choice = Console.ReadLine();
-
-            switch (choice)
+            while (true)
             {
-                case "1":
-                    TeacherMode();
-                    break;
-                case "2":
-                    StudentMode();
-                    break;
-                default:
-                    Console.WriteLine("Invalid choice! Choose correct mode");
-                    break;
+                Console.WriteLine("\nChoose from mode:");
+                Console.ForegroundColor = ConsoleColor.Green;
+                Console.WriteLine(" 1. Teacher Mode");
+                Console.WriteLine(" 2. Student Mode");
+                Console.WriteLine(" 3. Exit");
+                Console.ResetColor();
+                Console.Write("\nEnter your choice (1-2-3): ");
+
+                string? choice = Console.ReadLine();
+
+                switch (choice)
+                {
+                    case "1":
+                        TeacherMode();
+                        break;
+                    case "2":
+                        StudentMode();
+                        break;
+                    case "3":
+                        Console.WriteLine("Closing Application ...");
+                        return;
+                    default:
+                        Console.WriteLine("Invalid choice! Choose correct mode");
+                        break;
+                }
             }
         }
 
         static void TeacherMode()
         {
-            QuestionList questionList = new QuestionList();
+            Console.WriteLine("\n=== TEACHER MODE ===");
 
-            Console.Write("How many questions you want? ");
+            // Show current number of questions (pre-defined + any previously added)
+            Console.WriteLine($"Current number of questions in system: {questionList.Questions.Count}");
+
+            Console.Write("How many additional questions you want to create? ");
             int count = Convert.ToInt32(Console.ReadLine());
 
             for (int i = 0; i < count; i++)
             {
-                Console.WriteLine($"\nQuestion {i+1} ... Type of Question:");
+                Console.WriteLine($"\nQuestion {i + 1} ... Type of Question:");
                 Console.ForegroundColor = ConsoleColor.Green;
                 Console.WriteLine(" 1. True or False Question");
-                Console.WriteLine("  2. Choose One Question");
-                Console.WriteLine("   3. MultipleChoice Question");
+                Console.WriteLine(" 2. Choose One Question");
+                Console.WriteLine(" 3. MultipleChoice Question");
                 Console.ResetColor();
                 Console.Write("Choose between numbers (1-2-3): ");
                 string? type = Console.ReadLine();
@@ -85,29 +99,44 @@
                             multiChoices[j] = Console.ReadLine();
                         }
                         Console.Write("Enter correct choices (separate with ',' like: 1,3): ");
-
                         string[] corrects = Console.ReadLine().Split(',');
                         int[] correctChoices = Array.ConvertAll(corrects, int.Parse);
                         question = new MultipleChoiceQuestion(body, mark, level, multiChoices, correctChoices);
                         break;
                 }
 
-                questionList.AddQuestion(question);
+                if (question != null)
+                {
+                    questionList.AddQuestion(question);
+                    Console.WriteLine("Question added successfully!");
+                }
             }
-            Console.WriteLine("\nAll questions created successfully!\n");
+            Console.WriteLine($"\nAll {count} questions created successfully!");
+            Console.WriteLine($"Total questions in system now: {questionList.Questions.Count}");
         }
 
         static void StudentMode()
         {
-            QuestionList questionList = new QuestionList();
+            Console.WriteLine("\n=== STUDENT MODE ===");
 
-            Console.Write("How many questions you want? (Max 15) ");
+            if (questionList.Questions.Count == 0)
+            {
+                Console.WriteLine("No questions available!");
+                return;
+            }
+
+            Console.WriteLine($"Available questions: {questionList.Questions.Count}");
+            Console.Write($"How many questions you want in the exam? (Max {questionList.Questions.Count}): ");
             int count = Convert.ToInt32(Console.ReadLine());
 
-            Console.WriteLine("===== start exam ====");
+            // Ensure count doesn't exceed available questions
+            count = Math.Min(count, questionList.Questions.Count);
+
+            Console.WriteLine("\n===== Starting Exam =====");
             Exam exam = new PracticeExam(DateTime.Now, count);
             exam.ShowExam(questionList);
-            Console.WriteLine($"Your grade is: {exam.Grade} form {exam.MarkOfExam}");
+            Console.WriteLine($"\nExam Completed");
+            Console.WriteLine($"Your grade is: {exam.Grade} out of {exam.MarkOfExam}");
         }
     }
 }
